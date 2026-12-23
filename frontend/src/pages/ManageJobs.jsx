@@ -1,7 +1,10 @@
-
-import React, { useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 
 function ManageJobs() {
+    const navigate = useNavigate();
+ 
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -34,79 +37,84 @@ function ManageJobs() {
     const [form, setForm] = useState(emptyForm);
 
     // Fetch recruiter's jobs
-    const fetchJobs = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const response = await fetch(
-                "http://localhost:5000/api/jobs/my-jobs",
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Unable to fetch jobs.");
-            }
-
-            setJobs(data.jobs || []);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        if (!token) {
-            setError("Recruiter login session not found. Please log in again.");
-            setLoading(false);
-            return;
-        }
-
-        fetchJobs();
-    }, []);
-
-    // Convert database job details into editable form
-    const handleEdit = (job) => {
-        let skills = [];
-
-        try {
-            skills = Array.isArray(job.required_skills)
-                ? job.required_skills
-                : JSON.parse(job.required_skills || "[]");
-        } catch {
-            skills = [];
-        }
-
-        setForm({
-            jobTitle: job.job_title || "",
-            industry: job.industry || "",
-            description: job.description || "",
-            requiredSkills: skills.join(", "),
-            qualifications: job.qualifications || "",
-            minExperience: job.min_experience ?? 0,
-            maxExperience: job.max_experience ?? 0,
-            location: job.location || "",
-            jobType: job.job_type || "Full-time",
-            salaryMin: job.salary_min ?? "",
-            salaryMax: job.salary_max ?? "",
-            vacancies: job.vacancies ?? 1,
-            expiryDate: job.expiry_date
-                ? String(job.expiry_date).slice(0, 10)
-                : "",
-            applicationUrl: job.application_url || ""
-        });
-
-        setEditingJob(job.id);
+    const fetchJobs = useCallback(async () => {
+    try {
+        setLoading(true);
         setError("");
-        setSuccess("");
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/jobs/my-jobs`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to fetch jobs.");
+        }
+
+        setJobs(data.jobs || []);
+
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+}, [token]);
+
+useEffect(() => {
+    if (!token) {
+        navigate("/recruiter/login", { replace: true });
+        return;
+    }
+
+    const loadJobs = async () => {
+        await fetchJobs();
     };
+
+    loadJobs();
+}, [token, navigate, fetchJobs]);
+    
+// Convert database job details into editable form
+const handleEdit = (job) => {
+    let skills;
+
+    try {
+        skills = Array.isArray(job.required_skills)
+            ? job.required_skills
+            : JSON.parse(job.required_skills || "[]");
+    } catch {
+        skills = [];
+    }
+
+    setForm({
+        jobTitle: job.job_title || "",
+        industry: job.industry || "",
+        description: job.description || "",
+        requiredSkills: skills.join(", "),
+        qualifications: job.qualifications || "",
+        minExperience: job.min_experience ?? 0,
+        maxExperience: job.max_experience ?? 0,
+        location: job.location || "",
+        jobType: job.job_type || "Full-time",
+        salaryMin: job.salary_min ?? "",
+        salaryMax: job.salary_max ?? "",
+        vacancies: job.vacancies ?? 1,
+        expiryDate: job.expiry_date
+            ? String(job.expiry_date).slice(0, 10)
+            : "",
+        applicationUrl: job.application_url || ""
+    });
+
+    setEditingJob(job.id);
+    setError("");
+    setSuccess("");
+};
+
 
     // Handle form changes
     const handleChange = (e) => {
@@ -143,7 +151,7 @@ function ManageJobs() {
             };
 
             const response = await fetch(
-                `http://localhost:5000/api/jobs/${editingJob}`,
+                `${API_BASE_URL}/api/jobs/${editingJob}`,
                 {
                     method: "PUT",
                     headers: {
@@ -185,7 +193,7 @@ function ManageJobs() {
             setSuccess("");
 
             const response = await fetch(
-                `http://localhost:5000/api/jobs/${jobId}`,
+                `${API_BASE_URL}/api/jobs/${jobId}`,
                 {
                     method: "DELETE",
                     headers: {

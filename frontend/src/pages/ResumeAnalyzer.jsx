@@ -1,4 +1,5 @@
 import { useState } from "react";
+import API_BASE_URL from "../config/api";
 
 function ResumeAnalyzer() {
     const [resume, setResume] = useState(null);
@@ -71,7 +72,7 @@ function ResumeAnalyzer() {
             setLoading(true);
 
             const response = await fetch(
-                "http://localhost:5000/api/resume-analyzer/analyze",
+                `${API_BASE_URL}/api/resume-analyzer/analyze`,
                 {
                     method: "POST",
                     headers: {

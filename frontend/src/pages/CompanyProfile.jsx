@@ -1,7 +1,10 @@
-
-import React, { useEffect, useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import API_BASE_URL from "../config/api";
+import { useNavigate } from "react-router-dom";
 
 function CompanyProfile() {
+    const navigate = useNavigate();
+
     const [profile, setProfile] = useState({
         recruiter_name: "",
         work_email: "",
@@ -22,45 +25,49 @@ function CompanyProfile() {
         sessionStorage.getItem("recruiterToken") ||
         sessionStorage.getItem("token");
 
-    const fetchProfile = async () => {
-        try {
-            setLoading(true);
-            setError("");
+    const fetchProfile = useCallback(async () => {
+    try {
+        setLoading(true);
+        setError("");
 
-            const response = await fetch(
-                "http://localhost:5000/api/recruiter-profile",
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+        const response = await fetch(
+            `${API_BASE_URL}/api/recruiter-profile`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.message || "Unable to load company profile."
-                );
             }
+        );
 
-            setProfile(data.profile);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to load company profile."
+            );
         }
-    };
+
+        setProfile(data.profile);
+
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+}, [token]);
 
     useEffect(() => {
-        if (!token) {
-            setError("Recruiter login session not found. Please log in again.");
-            setLoading(false);
-            return;
-        }
+    if (!token) {
+        navigate("/recruiter/login", { replace: true });
+        return;
+    }
 
-        fetchProfile();
-    }, []);
+    const loadProfile = async () => {
+        await fetchProfile();
+    };
+
+    loadProfile();
+}, [token, navigate, fetchProfile]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -80,7 +87,7 @@ function CompanyProfile() {
             setSuccess("");
 
             const response = await fetch(
-                "http://localhost:5000/api/recruiter-profile",
+                `${API_BASE_URL}/api/recruiter-profile`,
                 {
                     method: "PUT",
                     headers: {

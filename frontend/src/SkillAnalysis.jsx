@@ -1,4 +1,4 @@
-
+import API_BASE_URL from "./config/api";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -66,7 +66,7 @@ function SkillAnalysis() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/skill-analysis",
+          `${API_BASE_URL}/api/skill-analysis`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -86,7 +86,7 @@ function SkillAnalysis() {
         // Fetch saved learning progress
         try {
           const progressResponse = await fetch(
-            "http://localhost:5000/api/learning-progress",
+            `${API_BASE_URL}/api/learning-progress`,
             {
               headers: {
                 Authorization: `Bearer ${token}`
@@ -120,7 +120,7 @@ function SkillAnalysis() {
       const token = sessionStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5000/api/learning-progress",
+        `${API_BASE_URL}/api/learning-progress`,
         {
           method: "POST",
           headers: {
@@ -184,12 +184,6 @@ function SkillAnalysis() {
 
   const totalRequired = data.analyses.reduce(
     (total, job) => total + job.requiredSkills.length,
-    0
-  );
-
-  const totalPartialMatches = data.analyses.reduce(
-    (total, job) =>
-      total + (job.partiallyMatchedSkills || []).length,
     0
   );
 

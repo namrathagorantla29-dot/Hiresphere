@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -12,11 +11,11 @@ function RecruiterDashboard() {
 
   useEffect(() => {
     if (!recruiter) {
-      navigate("/recruiter/login");
+        navigate("/recruiter/login");
     }
-  }, [recruiterData, navigate]);
+}, [recruiter, navigate]);
 
-  if (!recruiter) return null;
+if (!recruiter) return null;
 
   function handleLogout() {
     sessionStorage.removeItem("recruiterToken");

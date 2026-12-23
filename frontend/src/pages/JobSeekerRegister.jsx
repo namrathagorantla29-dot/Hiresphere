@@ -1,4 +1,4 @@
-
+import API_BASE_URL from "../config/api";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -36,7 +36,7 @@ function JobSeekerRegister() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/job-seeker/register",
+        `${API_BASE_URL}/api/auth/job-seeker/register`,
         {
           method: "POST",
           headers: {

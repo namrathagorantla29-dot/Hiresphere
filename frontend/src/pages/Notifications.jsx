@@ -1,5 +1,5 @@
-
-import { useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
 function Notifications() {
@@ -12,45 +12,50 @@ function Notifications() {
 
   const token = sessionStorage.getItem("token");
 
-  useEffect(() => {
-    if (!token) {
-      navigate("/job-seeker/login", { replace: true });
-      return;
-    }
-
-    fetchNotifications();
-  }, []);
-
-  async function fetchNotifications() {
+const fetchNotifications = useCallback(async () => {
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/notifications",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+        const response = await fetch(
+            `${API_BASE_URL}/api/notifications`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load notifications.");
         }
-      );
 
-      const data = await response.json();
+        setNotifications(data.notifications || []);
+        setUnreadCount(data.unreadCount || 0);
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to load notifications.");
-      }
-
-      setNotifications(data.notifications || []);
-      setUnreadCount(data.unreadCount || 0);
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+        setError(err.message || "Something went wrong.");
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  }
+}, [token]);
+
+useEffect(() => {
+    if (!token) {
+        navigate("/job-seeker/login", { replace: true });
+        return;
+    }
+
+    const loadNotifications = async () => {
+        await fetchNotifications();
+    };
+
+    loadNotifications();
+}, [token, navigate, fetchNotifications]);
 
   async function markAsRead(id) {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/notifications/${id}/read`,
+        `${API_BASE_URL}/api/notifications/${id}/read`,
         {
           method: "PATCH",
           headers: {
@@ -82,7 +87,7 @@ function Notifications() {
   async function markAllAsRead() {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/notifications/read-all",
+        `${API_BASE_URL}/api/notifications/read-all`,
         {
           method: "PATCH",
           headers: {

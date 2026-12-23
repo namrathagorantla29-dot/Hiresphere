@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../config/api";
 
 function JobSeekerDashboard() {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ function JobSeekerDashboard() {
     const fetchUnreadCount = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/notifications",
+          `${API_BASE_URL}/api/notifications`,
           {
             headers: {
               Authorization: `Bearer ${token}`

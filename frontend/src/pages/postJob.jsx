@@ -1,4 +1,4 @@
-
+import API_BASE_URL from "../config/api";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -102,7 +102,7 @@ function PostJob() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/jobs",
+        `${API_BASE_URL}/api/jobs`,
         {
           method: "POST",
           headers: {

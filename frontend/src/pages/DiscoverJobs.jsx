@@ -1,4 +1,4 @@
-
+import API_BASE_URL from "../config/api";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -31,7 +31,7 @@ const [sortBy, setSortBy] = useState("best-match");
     async function fetchJobs() {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/jobs"
+          `${API_BASE_URL}/api/jobs`
         );
 
         const data = await response.json();
@@ -64,7 +64,7 @@ const [sortBy, setSortBy] = useState("best-match");
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/skill-analysis",
+          `${API_BASE_URL}/api/skill-analysis`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -100,7 +100,7 @@ const [sortBy, setSortBy] = useState("best-match");
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/saved-jobs",
+          `${API_BASE_URL}/api/saved-jobs`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -146,7 +146,7 @@ const [sortBy, setSortBy] = useState("best-match");
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/saved-jobs/${jobId}`,
+        `${API_BASE_URL}/api/saved-jobs/${jobId}`,
         {
           method: isSaved ? "DELETE" : "POST",
           headers: {

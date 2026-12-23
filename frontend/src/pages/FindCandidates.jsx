@@ -1,7 +1,10 @@
-
-import React, { useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 
 function FindCandidates() {
+    const navigate = useNavigate();
+
     const [candidates, setCandidates] = useState([]);
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
@@ -12,50 +15,54 @@ function FindCandidates() {
         sessionStorage.getItem("recruiterToken") ||
         sessionStorage.getItem("token");
 
-    const fetchCandidates = async (searchTerm = "") => {
-        try {
-            setLoading(true);
-            setError("");
+    const fetchCandidates = useCallback(async (searchTerm = "") => {
+    try {
+        setLoading(true);
+        setError("");
 
-            const url = new URL(
-                "http://localhost:5000/api/jobs/candidates"
-            );
+        const url = new URL(
+            `${API_BASE_URL}/api/jobs/candidates`
+        );
 
-            if (searchTerm.trim()) {
-                url.searchParams.set("search", searchTerm.trim());
-            }
-
-            const response = await fetch(url, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.message || "Unable to fetch candidates."
-                );
-            }
-
-            setCandidates(data.candidates || []);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
+        if (searchTerm.trim()) {
+            url.searchParams.set("search", searchTerm.trim());
         }
-    };
+
+        const response = await fetch(url, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to fetch candidates."
+            );
+        }
+
+        setCandidates(data.candidates || []);
+
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+}, [token]);
 
     useEffect(() => {
-        if (!token) {
-            setError("Recruiter login session not found. Please log in again.");
-            setLoading(false);
-            return;
-        }
+    if (!token) {
+        navigate("/recruiter/login", { replace: true });
+        return;
+    }
 
-        fetchCandidates();
-    }, []);
+    const loadCandidates = async () => {
+        await fetchCandidates();
+    };
+
+    loadCandidates();
+}, [token, navigate, fetchCandidates]);
 
     const handleSearch = (e) => {
         e.preventDefault();

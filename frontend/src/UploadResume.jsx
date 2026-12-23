@@ -1,4 +1,4 @@
-
+import API_BASE_URL from "./config/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -71,7 +71,7 @@ function UploadResume() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/resume/upload",
+        `${API_BASE_URL}/api/resume/upload`,
         {
           method: "POST",
           headers: {
@@ -120,7 +120,7 @@ function UploadResume() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/resume/confirm-skills",
+        `${API_BASE_URL}/api/resume/confirm-skills`,
         {
           method: "POST",
           headers: {

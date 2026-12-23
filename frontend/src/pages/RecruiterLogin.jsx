@@ -1,4 +1,4 @@
-
+import API_BASE_URL from "../config/api";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -30,7 +30,7 @@ function RecruiterLogin() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/recruiter/login",
+        `${API_BASE_URL}/api/auth/recruiter/login`,
         {
           method: "POST",
           headers: {
