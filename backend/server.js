@@ -12,6 +12,8 @@ const skillAnalysisRoutes = require("./routes/skillAnalysisRoutes");
 const learningProgressRoutes = require("./routes/learningProgressRoutes");
 const savedJobsRoutes = require("./routes/savedJobsRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const resumeAnalyzerRoutes = require("./routes/resumeAnalyzerRoutes");
+const recruiterProfileRoutes = require("./routes/recruiterProfileRoutes");
 
 const app = express();
 
@@ -27,6 +29,8 @@ app.use("/api/skill-analysis", skillAnalysisRoutes);
 app.use("/api/learning-progress", learningProgressRoutes);
 app.use("/api/saved-jobs", savedJobsRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/resume-analyzer", resumeAnalyzerRoutes);
+app.use("/api/recruiter-profile", recruiterProfileRoutes);
 
 // Home route
 app.get("/", (req, res) => {

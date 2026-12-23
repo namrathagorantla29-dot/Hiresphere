@@ -271,4 +271,271 @@ router.post("/", verifyRecruiter, async (req, res) => {
   }
 });
 
+
+// ==========================================
+// GET JOBS POSTED BY LOGGED-IN RECRUITER
+// ==========================================
+
+router.get("/my-jobs", verifyRecruiter, async (req, res) => {
+  try {
+    const [jobs] = await db.query(
+      `SELECT *
+       FROM jobs
+       WHERE recruiter_id = ?
+       ORDER BY created_at DESC`,
+      [req.recruiterId]
+    );
+
+    res.status(200).json({
+      success: true,
+      jobs
+    });
+
+  } catch (error) {
+    console.error("Fetch recruiter jobs error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve your job postings."
+    });
+  }
+});
+
+
+// ==========================================
+// UPDATE AN EXISTING JOB
+// ==========================================
+
+router.put("/:id", verifyRecruiter, async (req, res) => {
+  try {
+    const jobId = Number(req.params.id);
+
+    if (!Number.isInteger(jobId) || jobId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid job ID."
+      });
+    }
+
+    const {
+      jobTitle,
+      industry,
+      description,
+      requiredSkills,
+      qualifications,
+      minExperience,
+      maxExperience,
+      location,
+      jobType,
+      salaryMin,
+      salaryMax,
+      vacancies,
+      expiryDate,
+      applicationUrl
+    } = req.body;
+
+    if (
+      !jobTitle ||
+      !industry ||
+      !description ||
+      !Array.isArray(requiredSkills) ||
+      requiredSkills.length === 0 ||
+      !expiryDate ||
+      !applicationUrl
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required job details."
+      });
+    }
+
+    const parsedExpiry = new Date(expiryDate);
+
+    if (Number.isNaN(parsedExpiry.getTime())) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid expiry date."
+      });
+    }
+
+    if (
+      typeof applicationUrl !== "string" ||
+      !/^https?:\/\/\S+$/i.test(applicationUrl)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid application URL."
+      });
+    }
+
+    const [result] = await db.query(
+      `UPDATE jobs
+       SET
+         job_title = ?,
+         industry = ?,
+         description = ?,
+         required_skills = ?,
+         qualifications = ?,
+         min_experience = ?,
+         max_experience = ?,
+         location = ?,
+         job_type = ?,
+         salary_min = ?,
+         salary_max = ?,
+         vacancies = ?,
+         expiry_date = ?,
+         application_url = ?
+       WHERE id = ? AND recruiter_id = ?`,
+      [
+        jobTitle,
+        industry,
+        description,
+        JSON.stringify(requiredSkills),
+        qualifications || null,
+        minExperience ?? 0,
+        maxExperience ?? null,
+        location || null,
+        jobType || null,
+        salaryMin ?? null,
+        salaryMax ?? null,
+        vacancies ?? 1,
+        expiryDate,
+        applicationUrl,
+        jobId,
+        req.recruiterId
+      ]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Job not found or you do not own this job."
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Job updated successfully!"
+    });
+
+  } catch (error) {
+    console.error("Update job error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update job."
+    });
+  }
+});
+
+
+// ==========================================
+// CLOSE A JOB POSTING
+// ==========================================
+
+router.delete("/:id", verifyRecruiter, async (req, res) => {
+  try {
+    const jobId = Number(req.params.id);
+
+    if (!Number.isInteger(jobId) || jobId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid job ID."
+      });
+    }
+
+    const [result] = await db.query(
+      `UPDATE jobs
+       SET status = 'closed'
+       WHERE id = ? AND recruiter_id = ?`,
+      [jobId, req.recruiterId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Job not found or already closed."
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Job posting closed successfully!"
+    });
+
+  } catch (error) {
+    console.error("Close job error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to close job posting."
+    });
+  }
+});
+
+
+// ======================================
+// FIND CANDIDATES (RECRUITER)
+// ======================================
+
+router.get("/candidates", verifyRecruiter, async (req, res) => {
+    try {
+        const { search } = req.query;
+
+        let query = `
+            SELECT
+                id,
+                full_name,
+                email,
+                phone,
+                location,
+                headline,
+                about,
+                education,
+                skills,
+                experience,
+                created_at
+            FROM job_seekers
+        `;
+
+        const values = [];
+
+        if (search && search.trim()) {
+            query += `
+                WHERE
+                    full_name LIKE ?
+                    OR skills LIKE ?
+                    OR headline LIKE ?
+                    OR location LIKE ?
+            `;
+
+            const searchTerm = `%${search.trim()}%`;
+
+            values.push(
+                searchTerm,
+                searchTerm,
+                searchTerm,
+                searchTerm
+            );
+        }
+
+        query += " ORDER BY created_at DESC";
+
+        const [candidates] = await db.query(query, values);
+
+        res.json({
+            success: true,
+            candidates
+        });
+
+    } catch (error) {
+        console.error("Fetch candidates error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to fetch candidates."
+        });
+    }
+});
+
 module.exports = router;

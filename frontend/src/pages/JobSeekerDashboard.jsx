@@ -89,8 +89,17 @@ function JobSeekerDashboard() {
       color: "orange"
     },
     {
-      icon: "♡",
+      icon: "✧",
       number: "05",
+      title: "AI Resume Analyzer",
+      description: "Evaluate your resume against job descriptions, identify missing keywords and get actionable improvement suggestions.",
+      action: "Analyze Resume",
+      path: "/job-seeker/resume-analyzer",
+      color: "cyan"
+    },
+    {
+      icon: "♡",
+      number: "06",
       title: "Saved Jobs",
       description: "Keep track of interesting opportunities and revisit your bookmarked jobs whenever you are ready.",
       action: "View Saved Jobs",
@@ -132,6 +141,12 @@ function JobSeekerDashboard() {
         <button className="premium-nav"
           onClick={() => navigate("/job-seeker/skill-analysis")}>
           <span>◈</span> Skill Analysis
+        </button>
+
+        <button
+          className="premium-nav"
+          onClick={() => navigate("/job-seeker/resume-analyzer")}>
+          <span>✧</span> AI Resume Analyzer
         </button>
 
         <button className="premium-nav"
@@ -225,7 +240,7 @@ function JobSeekerDashboard() {
               <h2>Your Career Workspace</h2>
               <p>Everything you need to take your next step.</p>
             </div>
-            <span className="section-count">05 SERVICES</span>
+            <span className="section-count">06 SERVICES</span>
           </div>
 
           <div className="premium-feature-grid">

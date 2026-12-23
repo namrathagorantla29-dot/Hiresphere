@@ -14,6 +14,10 @@ import Profile from "./Profile.jsx";
 import SkillAnalysis from "./SkillAnalysis.jsx";
 import SavedJobs from "./pages/SavedJobs.jsx";
 import Notifications from "./pages/Notifications.jsx";
+import ResumeAnalyzer from "./pages/ResumeAnalyzer.jsx";
+import ManageJobs from "./pages/ManageJobs.jsx";
+import FindCandidates from "./pages/FindCandidates.jsx";
+import CompanyProfile from "./pages/CompanyProfile.jsx";
 
 import "./App.css";
 
@@ -251,6 +255,22 @@ function App() {
       <Route
         path="/job-seeker/notifications"
         element={<Notifications />}
+      />
+      <Route
+          path="/job-seeker/resume-analyzer"
+          element={<ResumeAnalyzer />}
+      />
+      <Route
+          path="/recruiter/manage-jobs"
+          element={<ManageJobs />}
+      />
+      <Route
+          path="/recruiter/candidates"
+          element={<FindCandidates />}
+      />
+      <Route
+          path="/recruiter/company-profile"
+          element={<CompanyProfile />}
       />
     </Routes>
   );
