@@ -59,6 +59,15 @@ if (!recruiter) return null;
       action: "View Company",
       path: "/recruiter/company-profile",
       color: "orange"
+    },
+    {
+        icon: "✉",
+        number: "05",
+        title: "Interested Candidates",
+        description: "View candidate profiles you have expressed interest in and contact them directly through email.",
+        action: "View Interested Candidates",
+        path: "/recruiter/interested-candidates",
+        color: "orange"
     }
   ];
 
@@ -95,6 +104,12 @@ if (!recruiter) return null;
         <button className="premium-nav"
           onClick={() => navigate("/recruiter/company-profile")}>
           <span>◇</span> Company Profile
+        </button>
+
+        <button
+            className="premium-nav"
+            onClick={() => navigate("/recruiter/interested-candidates")}>
+            <span>✉</span> Interested Candidates
         </button>
 
         <div className="sidebar-bottom">
@@ -167,7 +182,7 @@ if (!recruiter) return null;
               <h2>Your Hiring Workspace</h2>
               <p>Manage your recruitment activities in one place.</p>
             </div>
-            <span className="section-count">04 SERVICES</span>
+            <span className="section-count">05 SERVICES</span>
           </div>
 
           <div className="premium-feature-grid">

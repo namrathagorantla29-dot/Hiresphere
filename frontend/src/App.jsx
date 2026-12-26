@@ -18,6 +18,8 @@ import ResumeAnalyzer from "./pages/ResumeAnalyzer.jsx";
 import ManageJobs from "./pages/ManageJobs.jsx";
 import FindCandidates from "./pages/FindCandidates.jsx";
 import CompanyProfile from "./pages/CompanyProfile.jsx";
+import InterestedCandidates from "./pages/InterestedCandidates.jsx";
+import RecruiterInterests from "./pages/RecruiterInterests.jsx";
 
 import "./App.css";
 
@@ -271,6 +273,15 @@ function App() {
       <Route
           path="/recruiter/company-profile"
           element={<CompanyProfile />}
+      />
+      <Route
+          path="/recruiter/interested-candidates"
+          element={<InterestedCandidates />}
+      />
+
+      <Route
+          path="/job-seeker/recruiter-interests"
+          element={<RecruiterInterests />}
       />
     </Routes>
   );

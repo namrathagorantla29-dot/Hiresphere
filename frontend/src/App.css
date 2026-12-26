@@ -5586,3 +5586,159 @@ a {
     margin-top: 7px;
     line-height: 1.5;
 }
+
+
+/* Registration progress */
+.registration-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 22px 0;
+  font-size: 12px;
+  color: #8b91a5;
+}
+
+.registration-progress span {
+  flex: 1;
+  text-align: center;
+  padding: 9px 4px;
+  border-bottom: 2px solid #454b60;
+}
+
+.registration-progress span.active {
+  color: #a78bfa;
+  border-color: #a78bfa;
+}
+
+/* Password visibility */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 5px;
+  cursor: pointer;
+  font-size: 18px;
+  color: inherit;
+}
+
+/* Professional password visibility icon */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 45px;
+}
+
+.password-visibility-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: transparent !important;
+  color: #111827 !important;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  min-width: auto;
+  width: auto;
+  height: auto;
+}
+
+.password-visibility-toggle:hover {
+  background: transparent !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+.password-visibility-toggle svg {
+  display: block;
+}
+
+/* OTP verification section spacing */
+.otp-verify-button {
+  margin-top: 20px;
+  margin-bottom: 18px;
+}
+
+/* Resend OTP text */
+.otp-resend-text {
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+}
+
+/* Resend OTP button */
+.otp-resend-button {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+/* Change Email button */
+.otp-change-email-button {
+  display: block;
+  width: 100%;
+  margin-top: 0;
+}
+
+
+/* =====================================
+   OTP VERIFICATION SPACING
+===================================== */
+
+.otp-instruction {
+  margin: 0 0 4px;
+  line-height: 1.5;
+}
+
+.otp-email {
+  display: block;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+
+.otp-verify-button {
+  display: block;
+  width: 100%;
+  margin-top: 22px !important;
+  margin-bottom: 22px !important;
+}
+
+.otp-resend-text {
+  margin: 0 0 12px !important;
+  line-height: 1.5;
+}
+
+.otp-resend-button {
+  display: block;
+  width: 100%;
+  margin: 0 0 14px !important;
+}
+
+.otp-change-email-button {
+  display: block;
+  width: 100%;
+  margin: 0 !important;
+}
+

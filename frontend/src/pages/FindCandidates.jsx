@@ -1,3 +1,4 @@
+
 import API_BASE_URL from "../config/api";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,58 +12,88 @@ function FindCandidates() {
     const [error, setError] = useState("");
     const [selectedCandidate, setSelectedCandidate] = useState(null);
 
-    const token =
-        sessionStorage.getItem("recruiterToken") ||
-        sessionStorage.getItem("token");
+    const [sendingInterest, setSendingInterest] = useState(false);
+    const [interestMessage, setInterestMessage] = useState("");
+    const [interestSentIds, setInterestSentIds] = useState([]);
+
+    const token = sessionStorage.getItem("recruiterToken");
 
     const fetchCandidates = useCallback(async (searchTerm = "") => {
-    try {
-        setLoading(true);
-        setError("");
+        try {
+            setLoading(true);
+            setError("");
 
-        const url = new URL(
-            `${API_BASE_URL}/api/jobs/candidates`
-        );
-
-        if (searchTerm.trim()) {
-            url.searchParams.set("search", searchTerm.trim());
-        }
-
-        const response = await fetch(url, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                data.message || "Unable to fetch candidates."
+            const url = new URL(
+                `${API_BASE_URL}/api/jobs/candidates`
             );
+
+            if (searchTerm.trim()) {
+                url.searchParams.set("search", searchTerm.trim());
+            }
+
+            const response = await fetch(url, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to fetch candidates."
+                );
+            }
+
+            setCandidates(data.candidates || []);
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
         }
+    }, [token]);
 
-        setCandidates(data.candidates || []);
+    const fetchExistingInterests = useCallback(async () => {
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/interests/recruiter`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
 
-    } catch (err) {
-        setError(err.message);
-    } finally {
-        setLoading(false);
-    }
-}, [token]);
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                setInterestSentIds(
+                    (data.interests || []).map(
+                        (interest) => Number(interest.job_seeker_id)
+                    )
+                );
+            }
+        } catch (error) {
+            console.error("Unable to load existing interests:", error);
+        }
+    }, [token]);
 
     useEffect(() => {
-    if (!token) {
-        navigate("/recruiter/login", { replace: true });
-        return;
-    }
+        if (!token) {
+            navigate("/recruiter/login", { replace: true });
+            return;
+        }
 
-    const loadCandidates = async () => {
-        await fetchCandidates();
-    };
+        const loadData = async () => {
+            await Promise.all([
+                fetchCandidates(),
+                fetchExistingInterests()
+            ]);
+        };
 
-    loadCandidates();
-}, [token, navigate, fetchCandidates]);
+        loadData();
+    }, [token, navigate, fetchCandidates, fetchExistingInterests]);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -85,6 +116,58 @@ function FindCandidates() {
             .split(",")
             .map((skill) => skill.trim())
             .filter(Boolean);
+    };
+
+    const handleSendInterest = async () => {
+        if (!selectedCandidate || sendingInterest) return;
+
+        if (interestSentIds.includes(selectedCandidate.id)) {
+            setInterestMessage(
+                "You have already expressed interest in this candidate."
+            );
+            return;
+        }
+
+        try {
+            setSendingInterest(true);
+            setInterestMessage("");
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/interests`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        jobSeekerId: selectedCandidate.id
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to send interest."
+                );
+            }
+
+            setInterestSentIds((previous) => [
+                ...previous,
+                selectedCandidate.id
+            ]);
+
+            setInterestMessage(
+                "Interest sent successfully! The candidate has been notified by email."
+            );
+
+        } catch (err) {
+            setInterestMessage(err.message);
+        } finally {
+            setSendingInterest(false);
+        }
     };
 
     const cardStyle = {
@@ -308,9 +391,10 @@ function FindCandidates() {
                                     </div>
 
                                     <button
-                                        onClick={() =>
-                                            setSelectedCandidate(candidate)
-                                        }
+                                        onClick={() => {
+                                            setSelectedCandidate(candidate);
+                                            setInterestMessage("");
+                                        }}
                                         style={{
                                             ...buttonStyle,
                                             width: "100%",
@@ -413,15 +497,65 @@ function FindCandidates() {
                             )}
                         </div>
 
-                        <button
-                            onClick={() => setSelectedCandidate(null)}
-                            style={{
-                                ...buttonStyle,
-                                marginTop: "25px"
-                            }}
-                        >
-                            Close Profile
-                        </button>
+                        {/* Interest Status Message */}
+                        {interestMessage && (
+                            <p style={{
+                                marginTop: "18px",
+                                padding: "12px",
+                                borderRadius: "8px",
+                                background: "#202944",
+                                color: "#c4b5fd",
+                                fontSize: "14px",
+                                lineHeight: "1.5"
+                            }}>
+                                {interestMessage}
+                            </p>
+                        )}
+
+                        {/* Modal Actions */}
+                        <div style={{
+                            display: "flex",
+                            gap: "12px",
+                            flexWrap: "wrap",
+                            marginTop: "25px"
+                        }}>
+                            <button
+                                onClick={handleSendInterest}
+                                disabled={
+                                    sendingInterest ||
+                                    interestSentIds.includes(selectedCandidate.id)
+                                }
+                                style={{
+                                    ...buttonStyle,
+                                    flex: 1,
+                                    background: interestSentIds.includes(selectedCandidate.id)
+                                        ? "#286447"
+                                        : "#635bdb",
+                                    opacity: sendingInterest ? 0.7 : 1,
+                                    cursor: sendingInterest ? "wait" : "pointer"
+                                }}
+                            >
+                                {sendingInterest
+                                    ? "Sending..."
+                                    : interestSentIds.includes(selectedCandidate.id)
+                                        ? "✓ Interest Sent"
+                                        : "✦ Interested"}
+                            </button>
+
+                            <button
+                                onClick={() => {
+                                    setSelectedCandidate(null);
+                                    setInterestMessage("");
+                                }}
+                                style={{
+                                    ...buttonStyle,
+                                    background: "#30394f",
+                                    flex: 1
+                                }}
+                            >
+                                Close Profile
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

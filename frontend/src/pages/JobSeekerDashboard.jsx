@@ -106,6 +106,15 @@ function JobSeekerDashboard() {
       action: "View Saved Jobs",
       path: "/job-seeker/saved-jobs",
       color: "violet"
+    },
+    {
+        icon: "✉",
+        number: "07",
+        title: "Recruiter Interests",
+        description: "Discover recruiters and companies that have expressed interest in your profile and connect with them directly.",
+        action: "View Recruiter Interests",
+        path: "/job-seeker/recruiter-interests",
+        color: "blue"
     }
   ];
 
@@ -153,6 +162,12 @@ function JobSeekerDashboard() {
         <button className="premium-nav"
           onClick={() => navigate("/job-seeker/saved-jobs")}>
           <span>♡</span> Saved Jobs
+        </button>
+
+        <button
+            className="premium-nav"
+            onClick={() => navigate("/job-seeker/recruiter-interests")}>
+            <span>✉</span> Recruiter Interests
         </button>
 
         <div className="sidebar-bottom">
@@ -241,7 +256,7 @@ function JobSeekerDashboard() {
               <h2>Your Career Workspace</h2>
               <p>Everything you need to take your next step.</p>
             </div>
-            <span className="section-count">06 SERVICES</span>
+            <span className="section-count">07 SERVICES</span>
           </div>
 
           <div className="premium-feature-grid">
