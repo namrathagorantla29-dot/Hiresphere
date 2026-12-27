@@ -17,6 +17,7 @@ const recruiterProfileRoutes = require("./routes/recruiterProfileRoutes");
 const interestRoutes = require("./routes/interestRoutes");
 
 const app = express();
+app.set("trust proxy", 1);
 
 const allowedOrigins = [
     "http://localhost:5173",
