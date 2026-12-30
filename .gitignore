@@ -1,29 +1,83 @@
+
+# ==========================================
 # Environment variables and secrets
+# ==========================================
 .env
 .env.*
 !.env.example
 
+# ==========================================
 # Dependencies
+# ==========================================
 node_modules/
 
-# Build files
+# ==========================================
+# Build outputs
+# ==========================================
 dist/
 build/
+coverage/
+dist-ssr/
 
-# Uploaded resumes and private files
+# ==========================================
+# Uploaded resumes and private user files
+# ==========================================
 backend/uploads/
 uploads/
 
+# ==========================================
+# Database exports and sensitive files
+# ==========================================
+*.sql
+*.sql.gz
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==========================================
 # Logs
+# ==========================================
+logs/
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
+# ==========================================
 # Python
+# ==========================================
 __pycache__/
 *.py[cod]
 venv/
 .venv/
+.pytest_cache/
 
+# ==========================================
 # Local configuration
+# ==========================================
 .DS_Store
 Thumbs.db
+*.local
+
+# ==========================================
+# IDE files
+# ==========================================
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ==========================================
+# Temporary and backup files
+# ==========================================
+*.tmp
+*.temp
+*.bak
